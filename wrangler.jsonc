@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Everything runs in this one Worker: the website, the API, the database and live editing.
+  // Nothing has to be created by hand: Cloudflare makes the storage on the first deploy.
+  "name": "tejas",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "DIRECTORY", "class_name": "Directory" },
+      { "name": "DECKS", "class_name": "DeckRoom" },
+      { "name": "HASHER", "class_name": "Hasher" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Directory", "DeckRoom", "Hasher"] }],
+  "ai": { "binding": "AI" },
+  // "closed" stops new sign-ups. People who already have an account can still log in.
+  "vars": { "SIGNUPS": "open", "AI_DAILY": "30" },
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

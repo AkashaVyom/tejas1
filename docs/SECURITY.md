@@ -1,15 +1,14 @@
-# Security & Known Limitations
+# Security
 
-## Security Controls Implemented
-- **Password Hashing**: `passlib[bcrypt]` on backend.
-- **Authentication & Authorization**: JWT bearer tokens (`HS256`) and per-presentation role checks (`owner`, `editor`, `commenter`, `viewer`) in `backend/app/services/auth.py`.
-- **Archive & Upload Protection**: Client-side 50 MB limit and server-side `validate_pptx_archive()` checking compressed and uncompressed sizes to prevent zip bombs.
-- **Credential Isolation**: API keys are stored in backend `.env` or user-configured local IndexedDB settings—never hardcoded in frontend bundles.
-- **Iframe Sandboxing**: Web embeds enforce `https://` URLs and `sandbox="allow-scripts allow-same-origin"`.
-- **Rate Limiting**: `slowapi` integrated on FastAPI app.
+- Passwords: PBKDF2-SHA-256, 600,000 rounds, own salt. Sessions: random tokens, stored only as a hash, in an `HttpOnly`, `SameSite=Lax`, `Secure` cookie.
+- Login, sign-up, recovery, invitations, codes and AI are limited per person or network.
+- Every request checks the role again: owner, editor, commenter, viewer. When somebody's role changes, their connection is closed at once.
+- Viewers and the live audience never receive speaker notes. The audience does not receive hidden slides.
+- Everything that goes into a deck passes `shared/clean.ts`: unknown fields are dropped, sizes are limited, links must be http(s), mail or phone.
+- Text is stored as data and drawn by React, never as HTML. A content security policy allows no foreign scripts.
 
-## Known Limitations
-1. **Python Runtime**: Python is not installed in the local verification environment, so backend `pytest` tests were written but not executed locally; frontend Vitest tests, TypeScript check, and Vite build were executed and verified.
-2. **Client-side PPTX Import**: Embedded images/charts inside `.pptx` files are flagged with a warning in the browser-only OOXML parser; full media extraction uses the backend `python-pptx` endpoint.
-3. **Playwright PDF**: Server-side Playwright PDF rendering is listed in `requirements.txt` for high-fidelity headless exports, while client-side PDF export uses `jsPDF`.
+## Good to know
 
+- Pictures have long random addresses. Whoever has the address of a picture can see it, as with a shared photo link.
+- Tejas sends no emails, so email addresses are not verified. The recovery code on the account page is the only way back in after a lost password.
+- Limits: 8 MB per picture, 80 MB of pictures per deck, 400 slides, 500 decks per person.

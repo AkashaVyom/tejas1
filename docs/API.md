@@ -1,21 +1,24 @@
-# API & Database Documentation
+# API
 
-## REST Endpoints
-- `GET /api/health` — Service health & brand metadata
-- `POST /api/auth/register` — Register user (bcrypt password hashing, returns JWT)
-- `POST /api/auth/login` — Authenticate user (returns JWT)
-- `GET /api/presentations` — List presentations owned by or shared with current user
-- `POST /api/presentations` — Create presentation
-- `GET /api/presentations/{id}` — Fetch presentation (enforces owner/editor/commenter/viewer)
-- `PUT /api/presentations/{id}` — Update presentation (enforces owner/editor)
-- `DELETE /api/presentations/{id}` — Delete presentation (owner only)
-- `POST /api/presentations/{id}/permissions` — Share with user email & role
-- `POST /api/presentations/{id}/comments` — Add slide/object comment
-- `POST /api/presentations/import/pptx` — Server-side `python-pptx` import with zip safety checks
-- `POST /api/ai/chat` — Provider-independent AI completion (Gemini, Groq, OpenRouter, Ollama)
-- `POST /api/ecosystem/import-to-slides` — Import Titan document or Europa notebook markdown into slides
-- `WS /ws/collab/{presentation_id}` — Binary WebSocket room for Yjs CRDT updates
+All addresses start with `/api`. Answers are JSON; errors look like `{ "error": "text for people" }`. Logging in sets the cookie `tejas_session`. Changes are only accepted from the site itself (the `Origin` header is checked).
 
-## MongoDB Collections
-`users`, `presentations`, `slides`, `slide_objects`, `slide_masters`, `themes`, `templates`, `animations`, `transitions`, `media_assets`, `presentation_permissions`, `comments`, `revisions`, `folders`, `ai_conversations`, `ai_messages`, `user_preferences`, `audit_logs`.
+| Method and path | What it does |
+| --- | --- |
+| `GET /health` | Is it up, is AI on, are sign-ups open |
+| `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/recover` | Accounts |
+| `GET /me`, `PATCH /me`, `POST /me/password`, `/me/recovery`, `/me/delete` | Your account |
+| `GET /decks`, `POST /decks` | List, create |
+| `GET`, `PUT`, `PATCH`, `DELETE /decks/:id` | Read, replace everything, rename / star / folder / bin, delete for good |
+| `POST /decks/:id/copy` | Copy with its pictures |
+| `POST /decks/:id/files` | Upload a picture (the body is the file) |
+| `GET /files/:deck/:file` | A picture |
+| `GET`, `POST`, `PUT`, `PATCH /decks/:id/share` | People, invite, link, change a role |
+| `GET`, `POST /decks/:id/versions`, `GET`, `POST /decks/:id/versions/:v` | List, save, look, go back |
+| `GET /open/:token` | Open a share link |
+| `POST /ai` | `task`: `deck`, `text`, `notes`, `poll` |
+| `GET /decks/:id/ws?cid=…&k=…` | Live editing (WebSocket) |
+| `GET /live/:code`, `/live/:code/ws?cid=…` | Audience of a live presentation |
 
+## Live editing
+
+The room greets with `hi` (deck, role, people, comments, live). The browser sends `{ t: "ops", n, ops }` with a rising `n`; the room answers `ok` or `no`. After a reconnect the room says which `n` it has seen, so nothing is applied twice. The operations are in `shared/ops.ts`, the checks in `shared/clean.ts`.

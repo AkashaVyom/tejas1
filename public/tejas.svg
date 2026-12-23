@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Tejas">
+  <defs>
+    <linearGradient id="tj-light" x1="16" y1="78" x2="84" y2="20" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3b8bff"/><stop offset=".45" stop-color="#4cc3ff"/><stop offset="1" stop-color="#c4f7ff"/>
+    </linearGradient>
+    <linearGradient id="tj-deep" x1="18" y1="18" x2="80" y2="92" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3f97ff"/><stop offset="1" stop-color="#2445e6"/>
+    </linearGradient>
+    <mask id="tj-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <circle cx="49" cy="52" r="43" fill="#fff"/>
+      <path d="M17 77L50 -8L108 47Z" fill="#000" stroke="#000" stroke-width="11" stroke-linejoin="round"/>
+    </mask>
+    <clipPath id="tj-ball"><circle cx="49" cy="52" r="43"/></clipPath>
+    <mask id="tj-moon" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><path d="M0 0H100V100H0z" fill="#fff"/><circle cx="84" cy="17" r="15" fill="#000"/></mask>
+  </defs>
+  <g mask="url(#tj-cut)"><path fill="url(#tj-deep)" d="M0 0H100V100H0z"/></g>
+  <g clip-path="url(#tj-ball)"><path mask="url(#tj-moon)" d="M20 74.500L56 -2L102 43Z" fill="url(#tj-light)" stroke="url(#tj-light)" stroke-width="3" stroke-linejoin="round"/></g>
+  <circle cx="84" cy="17" r="9" fill="#a6f1ff"/>
+</svg>

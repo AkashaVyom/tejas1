@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-night: #080b12; --color-night-800: #101621; --color-night-700: #18202f; --color-night-600: #212b3e;
+  --color-line: #243044; --color-ice: #f8fafc; --color-fog: #cbd5e1; --color-mist: #94a3b8; --color-azure: #2563eb; --color-sky: #38bdf8;
+  --font-sans: 'Inter Variable', 'Noto Sans Telugu Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', sans-serif;
+  --shadow-float: 0 12px 40px rgb(0 0 0 / .5);
+}
+@layer base {
+  html, body, #root { height: 100%; }
+  html { color-scheme: dark; }
+  body { @apply bg-night font-sans text-fog antialiased; overscroll-behavior: none; }
+  h1, h2, h3 { @apply font-display tracking-tight text-ice; }
+  button, select { cursor: pointer; } button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-sky); outline-offset: 2px; }
+  ::selection { background: rgb(56 189 248 / .35); }
+  * { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+}
+@layer components {
+  .btn { @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-45; }
+  .btn-main { @apply bg-azure text-white hover:bg-[#3b76f0]; }
+  .btn-line { @apply border border-line bg-night-800 text-ice hover:border-[#3b4b68] hover:bg-night-700; }
+  .btn-soft { @apply bg-white/6 text-ice hover:bg-white/12; }
+  .btn-bad { @apply bg-red-600 text-white hover:bg-red-500; }
+  .btn-sm { @apply h-8 rounded-lg px-3 text-xs; }
+  .tool { @apply relative inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-fog transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-35 aria-pressed:bg-azure aria-pressed:text-white aria-expanded:bg-white/12; }
+  .field { @apply h-10 w-full rounded-xl border border-line bg-night px-3 text-sm text-ice placeholder:text-[#64748b] hover:border-[#3b4b68] focus:border-sky focus:outline-none; }
+  textarea.field { @apply h-auto py-2.5 leading-relaxed; }
+  .mini { @apply h-8 w-full min-w-0 rounded-lg border border-line bg-night px-2 text-[13px] text-ice hover:border-[#3b4b68] focus:border-sky focus:outline-none; }
+  textarea.mini { @apply h-auto py-1.5 leading-relaxed; }
+  .modal { @apply m-auto max-h-[min(88dvh,820px)] w-[calc(100%-2rem)] rounded-2xl border border-line bg-night-800 p-0 text-fog shadow-float; }
+  .modal::backdrop { background: rgb(4 6 11 / .72); }
+  .pop { @apply fixed z-[200] max-h-[min(80dvh,560px)] min-w-44 overflow-y-auto rounded-2xl border border-line bg-night-700 p-1.5 text-fog shadow-float; }
+  .pop-item { @apply flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-fog hover:bg-white/8 hover:text-white disabled:opacity-40 aria-pressed:bg-azure/25 aria-pressed:text-white; }
+  .sep { @apply mx-1 h-5 w-px shrink-0 bg-line; }
+  .spin { @apply size-4 animate-spin rounded-full border-2 border-current border-t-transparent; }
+  .card { @apply rounded-2xl border border-line bg-night-800; }
+}
+/* writing on a slide: list marks are drawn by the browser, not part of the text */
+.tejas-write { outline: none; white-space: pre-wrap; overflow-wrap: break-word; }
+.tejas-write p { margin: 0; position: relative; }
+.tejas-write p[data-m]::before { content: attr(data-m); display: inline-block; width: 1.35em; margin-inline-start: -1.35em; text-align: left; opacity: .85; font-weight: 400; }
+.tejas-write a { text-decoration: underline; color: inherit; }
+.tejas-write sub, .tejas-write sup { font-size: .65em; line-height: 0; }
+.float-up { animation: float-up 2.6s ease-out forwards; }
+@keyframes float-up { from { transform: translateY(0) scale(.6); opacity: 0; } 12% { opacity: 1; transform: translateY(-6vh) scale(1.1); } to { transform: translateY(-62vh) translateX(var(--sway)) scale(1); opacity: 0; } }
+.print-only { display: none; }
+@media print { html, body { background: #fff !important; height: auto; } #root, dialog, .pop { display: none !important; } .print-only { display: block; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+@media (pointer: coarse) { .tool { @apply h-10 min-w-10; } }
+@media (prefers-reduced-motion: reduce) { .float-up { animation-duration: 1s; } .spin { animation-duration: 2s; } }
