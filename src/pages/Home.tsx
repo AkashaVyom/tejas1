@@ -1,5 +1,5 @@
-import { FileUp, Folder, MoreVertical, Plus, Radio, Search, Sparkles, Star } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ChartColumn, FileUp, Folder, MoreVertical, Plus, Radio, Search, Share2, Smartphone, Sparkles, Star, Users, type LucideIcon } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { makeDeck, uid } from '../../shared/build';
 import { TEMPLATES, type Template } from '../../shared/templates';
 import type { Deck, DeckRow } from '../../shared/types';
@@ -15,6 +15,8 @@ import { Stage } from '../show/Stage';
 import { groups } from '../show/steps';
 import { ago, toast } from '../ui/toast';
 import { ask, Button, cx, Empty, Logo, MenuItem, Modal, Pop, sure, Tool } from '../ui/ui';
+import { Planet } from './Planet';
+import { DARK, Site, wide } from './Site';
 
 const AiDeckForm = lazy(() => import('../editor/Side').then((m) => ({ default: m.AiDeckForm }))), ShareDialog = lazy(() => import('../editor/Dialogs').then((m) => ({ default: m.ShareDialog })));
 
@@ -30,14 +32,28 @@ export function HomePage() {
 
 const DEMO: Deck = (() => { const d = makeDeck('Demo', 'orbit', [{ layout: 'title', title: 'Light, made of slides', sub: 'Tejas by AkashaVyom Labs' }, { title: 'One idea at a time', body: ['Write it once', 'Move it on the next slide', 'Tejas does the motion'], diagram: { kind: 'cycle', nodes: ['Write', 'Design', 'Present', 'Listen'] } }, { title: 'Everybody answers', poll: { q: 'Ready to present?', opts: ['Yes', 'Give me five minutes'] } }]); d.slides[1].tr = d.slides[2].tr = d.slides[0].tr = { fx: 'morph', ms: 900 }; const t = d.slides[0].items.find((i) => i.role === 'title')!.mid; d.slides.forEach((s) => { const x = s.items.find((i) => i.role === 'title'); if (x) x.mid = t; }); return d; })();
 const VOTES = { [DEMO.slides[2].items.find((i) => i.poll)!.id]: [31, 12] };
-function Demo() { const [n, setN] = useState(0); useEffect(() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t = setInterval(() => setN((x) => (x + 1) % DEMO.slides.length), 4200); return () => clearInterval(t); }, []); return <div className="overflow-hidden rounded-2xl border border-line shadow-float"><Fit w={DEMO.w} h={DEMO.h}><div aria-hidden inert><Stage deck={DEMO} slide={DEMO.slides[n]} step={groups(DEMO.slides[n]).length - 1} votes={VOTES} /></div></Fit></div>; }
+function Demo() { const [n, setN] = useState(0); useEffect(() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t = setInterval(() => setN((x) => (x + 1) % DEMO.slides.length), 4200); return () => clearInterval(t); }, []); return <div className="overflow-hidden rounded-2xl border border-line"><Fit w={DEMO.w} h={DEMO.h}><div aria-hidden inert><Stage deck={DEMO} slide={DEMO.slides[n]} step={groups(DEMO.slides[n]).length - 1} votes={VOTES} /></div></Fit></div>; }
 export function Landing() {
   const start = async () => { try { await make(blank()); } catch (e) { toast(why(e), 'bad'); } };
-  return <div className="min-h-dvh"><header className="mx-auto flex max-w-6xl items-center gap-2 px-5 py-4"><Logo /><b className="mr-auto font-display text-lg text-ice">Tejas</b><a {...link('/live')} className="btn btn-soft max-sm:hidden">Join live</a><a {...link('/login')} className="btn btn-line">Log in</a></header>
-    <main className="mx-auto max-w-6xl px-5 pb-20"><section className="grid items-center gap-10 py-10 lg:grid-cols-[1fr_1.25fr] lg:py-20"><div><h1 className="text-4xl leading-[1.08] font-bold text-balance sm:text-5xl">Make slides together. Present them to every phone in the room.</h1><p className="mt-5 max-w-md text-lg leading-relaxed text-mist">Your audience follows live, votes and asks questions. Nothing to install.</p><div className="mt-8 flex flex-wrap gap-3"><a {...link('/register')} className="btn btn-main h-12! px-6! text-base!">Create an account</a><Button className="h-12! px-6! text-base!" onClick={start}>Try it now</Button></div><p className="mt-3 text-sm text-mist">Trying needs no account. Your deck stays in this browser.</p></div><Demo /></section>
-      <section className="grid gap-x-12 gap-y-10 border-t border-line pt-12 md:grid-cols-3">{[['Edit at the same time', 'Everybody sees each change at once. Lose the internet, keep writing, and it all comes together when you are back.'], ['Bring your PowerPoint', 'Open a .pptx, go on working here, and download a .pptx again with real text, tables and charts.'], ['Your phone is the remote', 'Read your notes and move the slides from your phone while the big screen shows only the slides.']].map(([t, x]) => <div key={t}><h2 className="text-lg font-semibold">{t}</h2><p className="mt-2 leading-relaxed text-mist">{x}</p></div>)}</section>
-      <section className="pt-16"><h2 className="mb-5 text-2xl font-semibold">Start from a template</h2><Templates /></section></main><footer className="border-t border-line py-6 text-center text-sm text-mist">Tejas is made by AkashaVyom Labs</footer></div>;
+  const signups = useMe((x) => x.signups), parts = useRef<HTMLElement>(null), big = 'text-[clamp(27px,3.2vw,36px)] leading-tight font-medium tracking-[-0.03em]';
+  return <Site hero={<section className={cx(wide, 'grid items-center gap-8 pt-12 pb-14 lg:grid-cols-[1fr_1.05fr] lg:pt-16 lg:pb-20')}>
+    <div><h1 className="text-[clamp(38px,5vw,60px)] leading-[1.06] font-medium tracking-[-0.03em]">Make slides together, <span className="text-[#8db8ff]">present to every phone</span></h1><p className="mt-6 max-w-[30em] text-[17px] leading-relaxed text-[#c3cee0]">Your audience follows live, votes and asks questions. Nothing to install.</p>
+      <div className="mt-8 flex flex-wrap gap-3">{signups && <a {...link('/register')} className="btn btn-main h-12! px-6! text-[15px]!">Create your account<ArrowRight size={17} /></a>}<Button className="h-12! px-6! text-[15px]!" onClick={start}>Try it now</Button></div><p className="mt-3 text-sm text-mist">Trying needs no account. Your deck stays in this browser.</p>
+      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-[#8db8ff]"><button type="button" className="hover:underline" onClick={() => parts.current?.scrollIntoView({ behavior: 'smooth' })}>See what it does</button><a {...link('/live')} className="hover:underline sm:hidden">Join a live presentation</a></div></div>
+    <div className="flex justify-center lg:justify-end"><Planet /></div></section>}>
+    <div className={cx(wide, 'pt-14 pb-20 lg:pt-20')}>
+      <section ref={parts} className="scroll-mt-6"><h2 className={big}>What you can do with Tejas</h2><div className="mt-9 grid gap-x-11 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{PARTS.map(([Icon, t, x]) => <div key={t}><span className="grid size-10 place-items-center rounded-[10px] bg-[#e6eefd] text-[#1d56d8]"><Icon size={19} /></span><h3 className="mt-3.5 text-lg font-semibold">{t}</h3><p className="mt-1.5 leading-relaxed text-mist">{x}</p></div>)}</div></section>
+      <section className="mt-16 grid items-center gap-8 lg:mt-24 lg:grid-cols-[1fr_1.4fr] lg:gap-14"><div><h2 className={big}>Slides that move by themselves</h2><p className="mt-3 max-w-[34em] leading-relaxed text-mist">Put a thing in a new place on the next slide, and Tejas moves it there when you present.</p></div><div style={DARK}><Demo /></div></section>
+      <section className="mt-16 lg:mt-24"><h2 className={cx(big, 'mb-7')}>Start from a template</h2><Templates /></section></div></Site>;
 }
+const PARTS: [LucideIcon, string, string][] = [
+  [Users, 'Edit at the same time', 'Everybody sees each change at once. Lose the internet, keep writing, and it all comes together when you are back.'],
+  [ChartColumn, 'Ask the room', 'Put a vote on a slide. People answer on their phones and the result grows on the big screen.'],
+  [Smartphone, 'Your phone is the remote', 'Read your notes and move the slides from your phone while the big screen shows only the slides.'],
+  [FileUp, 'Bring your PowerPoint', 'Open a .pptx, go on working here, and download a .pptx again with real text, tables and charts.'],
+  [Radio, 'Join with a code', 'Your audience types six numbers and follows your slides live. They need no account.'],
+  [Share2, 'Share with a link', 'Choose who may only look and who may change the deck.'],
+];
 function Templates({ row }: { row?: boolean }) { const [busy, setBusy] = useState(''); const covers = useMemo(() => TEMPLATES.map((t) => makeDeck(t.name, t.theme, t.slides.slice(0, 1))), []); const pick = async (t: Template) => { if (busy) return; setBusy(t.id); try { await make(makeDeck(t.name, t.theme, t.slides)); } catch (e) { toast(why(e), 'bad'); } setBusy(''); };
   return <div className={row ? 'flex gap-3 overflow-x-auto pb-2' : 'grid grid-cols-2 items-start gap-4 md:grid-cols-4'}>{TEMPLATES.map((t, i) => <button key={t.id} type="button" disabled={!!busy} onClick={() => void pick(t)} className={cx('group self-start text-left', row && 'w-44 shrink-0')}><span className={cx('block overflow-hidden rounded-xl border border-line group-hover:border-sky', busy === t.id && 'animate-pulse')}><Thumb slide={covers[i].slides[0]} deck={covers[i]} index={0} /></span><span className="mt-2 block text-sm font-medium text-ice">{t.name}</span>{!row && <span className="block text-sm text-mist">{t.about}</span>}</button>)}</div>; }
 
